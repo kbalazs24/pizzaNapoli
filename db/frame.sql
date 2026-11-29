@@ -21,9 +21,17 @@ CREATE TABLE IF NOT EXISTS pizzas (
   CONSTRAINT chk_pizzas_price CHECK (price >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS delivery_areas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  city VARCHAR(100) NOT NULL UNIQUE,
+  delivery_fee INT NOT NULL,
+  CONSTRAINT chk_delivery_fee CHECK (delivery_fee >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS orders (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NULL,
+  delivery_area_id INT NOT NULL,
   customer_name VARCHAR(100) NOT NULL,
   customer_email VARCHAR(255) NOT NULL,
   customer_phone VARCHAR(30) NOT NULL,
@@ -35,6 +43,7 @@ CREATE TABLE IF NOT EXISTS orders (
   total_price INT NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_orders_delivery_area FOREIGN KEY (delivery_area_id) REFERENCES delivery_areas(id),
   CONSTRAINT chk_orders_total CHECK (total_price >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -60,11 +69,4 @@ CREATE TABLE IF NOT EXISTS payments (
   paid_at DATETIME NULL,
   CONSTRAINT fk_payments_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
   CONSTRAINT chk_payments_amount CHECK (amount >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS delivery_areas (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  city VARCHAR(100) NOT NULL UNIQUE,
-  delivery_fee INT NOT NULL,
-  CONSTRAINT chk_delivery_fee CHECK (delivery_fee >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

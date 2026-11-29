@@ -44,7 +44,7 @@ router.post("/demo", async (req, res) => {
   try {
     connection = await pool.getConnection();
     await connection.beginTransaction();
-    const orderId = await saveOrder(connection, checkout.customer, checkout.orderItems, checkout.total, "online_card", checkout.userId, checkout.deliveryFee);
+    const orderId = await saveOrder(connection, checkout.customer, checkout.orderItems, checkout.total, "online_card", checkout.userId, checkout.deliveryFee, checkout.deliveryAreaId);
     await connection.commit();
     delete req.session.checkout;
     await new Promise((resolve, reject) => {
