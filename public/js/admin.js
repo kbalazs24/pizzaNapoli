@@ -115,7 +115,7 @@ async function load(section, userId = null) {
           element("p", row.delivery_postal_code + " " + row.delivery_city + ", " + row.delivery_street_address),
           element("p", "Note: " + (row.order_note || "None")));
         for (const item of row.items) card.append(element("p", item.pizza_name + " × " + item.quantity + " – " + item.unit_price + " Ft each"));
-        card.append(element("p", "Delivery fee: " + row.delivery_fee + " Ft"), element("p", "Total: " + row.total_price + " Ft"), element("p", "Payment: " + ({cash: "Cash on delivery", card_on_delivery: "Card on delivery", legacy_online: "Former online payment (DEMO)"}[row.paymentMethod] || "Not recorded")));
+        card.append(element("p", "Delivery fee: " + row.delivery_fee + " Ft"), element("p", "Total: " + row.total_price + " Ft"), element("p", "Payment: " + ({cash: "Cash on delivery", card_on_delivery: "Card on delivery"}[row.paymentMethod] || "Not recorded")));
       } else if (section === "users") {
         card.append(element("p", row.name + " | " + row.email + " | " + row.role));
         const details = button("View details");

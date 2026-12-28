@@ -20,7 +20,7 @@ function renderOrders(orders) {
   const methods = {
     cash: "Cash on delivery",
     card_on_delivery: "Card on delivery",
-    legacy_online: "Former online payment (DEMO)"
+    
   };
   for (const order of orders) {
     const card = createElement("article", "border p-4");
