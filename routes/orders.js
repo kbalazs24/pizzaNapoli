@@ -5,10 +5,10 @@ async function saveOrder(connection, customer, orderItems, total, paymentMethod,
   const [result] = await connection.query(
     `INSERT INTO orders (user_id, customer_name, customer_email, customer_phone,
       delivery_postal_code, delivery_city, delivery_street_address,
-      order_note, total_price, delivery_fee, delivery_area_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      order_note, total_price, delivery_fee, delivery_area_id, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [userId, customer.name.trim(), customer.email.trim(), customer.phone.trim(),
       customer.postalCode.trim(), customer.city.trim(), customer.streetAddress.trim(),
-      typeof customer.notes === "string" ? customer.notes.trim() : null, total, deliveryFee, deliveryAreaId]
+      typeof customer.notes === "string" ? customer.notes.trim() : null, total, deliveryFee, deliveryAreaId, paymentMethod]
   );
 
   const orderId = result.insertId;
@@ -19,16 +19,12 @@ async function saveOrder(connection, customer, orderItems, total, paymentMethod,
     );
   }
 
-  await connection.query(
-    "INSERT INTO payments (order_id, method, amount, paid_at) VALUES (?, ?, ?, CASE WHEN ? = 'online_card' THEN NOW() ELSE NULL END)",
-    [orderId, paymentMethod, total, paymentMethod]
-  );
   return orderId;
 }
 
 router.post("/", async (req, res) => {
   const { customer, items, paymentMethod, expectedTotal } = req.body || {};
-  const methods = ["cash", "card_on_delivery", "online_card"];
+  const methods = ["cash", "card_on_delivery"];
   if (!methods.includes(paymentMethod)) {
     return res.status(400).json({ error: "Please select a payment method." });
   }
@@ -85,17 +81,9 @@ router.post("/", async (req, res) => {
 
     if (total !== expectedTotal) {
       await connection.rollback();
-      delete req.session.checkout;
       return res.status(409).json({ error: "The order total has changed. Please review the updated total and place your order again." });
     }
 
-    if (paymentMethod === "online_card") {
-      await connection.commit();
-      req.session.checkout = { customer, orderItems, total, deliveryFee, deliveryAreaId, userId: req.session.userId || null };
-      return res.json({ total, onlinePayment: true });
-    }
-
-    delete req.session.checkout;
     const orderId = await saveOrder(connection, customer, orderItems, total, paymentMethod, req.session.userId || null, deliveryFee, deliveryAreaId);
 
     const resultBody = { message: "Order placed successfully.", orderId, total };
@@ -103,14 +91,18 @@ router.post("/", async (req, res) => {
     res.status(201).json(resultBody);
   } catch (error) {
     if (connection) {
-      try { await connection.rollback(); } catch (rollbackError) { console.error("Rollback error:", rollbackError); }
+      try {
+         await connection.rollback();
+         } catch (rollbackError) {
+           console.error("Rollback error:", rollbackError);
+           }
     }
     console.error("Order error:", error);
-    res.status(500).json({ error: "Could not save order." });
+    res.status(500).json({
+       error: "Could not save order." });
   } finally {
     if (connection) connection.release();
   }
 });
 
 module.exports = router;
-module.exports.saveOrder = saveOrder;

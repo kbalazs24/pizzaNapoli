@@ -26,7 +26,6 @@ app.use("/api/pizzas", require("./routes/pizzas"));
 app.use("/api/delivery-areas", require("./routes/delivery-areas"));
 app.use("/api/orders", require("./routes/orders"));
 app.use("/api/my-orders", require("./routes/my-orders"));
-app.use("/api/payments", require("./routes/payments"));
 app.use("/api/admin", require("./routes/admin"));
 
 async function startServer() {

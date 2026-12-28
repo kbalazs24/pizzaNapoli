@@ -5,12 +5,6 @@ const orderTotal = document.getElementById("order-total");
 
 const cityField = document.getElementById("customer-city");
 const postalCodeField = document.getElementById("customer-zip");
-postalCodeField.addEventListener("invalid", () => {
-  postalCodeField.setCustomValidity("Please enter a valid 4-digit postal code.");
-});
-postalCodeField.addEventListener("input", () => {
-  postalCodeField.setCustomValidity("");
-});
 const deliveryMessage = document.getElementById("delivery-message");
 let deliveryAreas = [];
 let subtotal = 0;
@@ -121,17 +115,9 @@ checkoutForm.addEventListener("submit", async event => {
       alert(result.error || "Could not place your order.");
       return;
     }
-    if (paymentMethod === "online_card") {
-      if (result.onlinePayment !== true) {
-        alert("The server is running an outdated payment route. Please restart it.");
-        return;
-      }
-      window.location.href = "payment.html";
-    } else {
-      saveCart([]);
-      alert(`Order placed successfully! Order number: ${result.orderId}. Payment on delivery.`);
-      window.location.href = "/";
-    }
+    saveCart([]);
+    alert(`Order placed successfully! Order number: ${result.orderId}. Payment on delivery.`);
+    window.location.href = "/";
   } catch (error) {
     console.error(error);
     alert("Could not place your order. Please try again.");

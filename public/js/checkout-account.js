@@ -15,7 +15,6 @@ currentUserPromise.then(async user => {
     const address = data.address;
     if (address.postalCode && !postalCodeField.value) {
       postalCodeField.value = address.postalCode;
-      postalCodeField.setCustomValidity("");
     }
     if (address.city) {
       await checkoutReadyPromise;

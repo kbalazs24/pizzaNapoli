@@ -10,7 +10,7 @@ VALUES
 INSERT INTO delivery_areas (city,delivery_fee) VALUES
 ('Budapest',890),
 ('Budaörs',1490),
-('Budakalász',1490),levélkü
+('Budakalász',1490),
 ('Csömör',1490),
 ('Kistarcsa',1490),
 ('Budakeszi',1990),

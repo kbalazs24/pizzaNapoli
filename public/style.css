@@ -200,20 +200,3 @@ a:hover {
         padding: 1.25rem;
     }
 }
-
-/* Demo card payment page */
-.payment-panel {
-    max-width: 560px;
-    background: #fff;
-    border: 1px solid #d9d1c6;
-    padding: 2rem;
-}
-.payment-total {
-    background: #f4efe8;
-    padding: 1.5rem;
-}
-.demo-card-info {
-    background: #faf7f2;
-    border: 1px solid #e5ded5;
-    padding: 1rem;
-}

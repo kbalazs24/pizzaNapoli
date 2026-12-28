@@ -7,10 +7,9 @@ router.use(requireAdmin);
 router.get("/orders", async (req, res) => {
   try {
     const userId = req.query.userId || null;
-    const [orders] = await pool.query(`SELECT o.*, p.method AS paymentMethod
-      FROM orders o LEFT JOIN payments p ON p.id = (SELECT MAX(id) FROM payments WHERE order_id = o.id)
-      WHERE (p.method IS NULL OR p.method <> 'online_card' OR p.paid_at IS NOT NULL)
-      AND (? IS NULL OR o.user_id = ?)
+    const [orders] = await pool.query(`SELECT o.*, o.payment_method AS paymentMethod
+      FROM orders o
+      WHERE (? IS NULL OR o.user_id = ?)
       ORDER BY o.id DESC`, [userId, userId]);
     for (const order of orders) {
       const [items] = await pool.query("SELECT pizza_name, quantity, unit_price FROM order_items WHERE order_id = ?", [order.id]);

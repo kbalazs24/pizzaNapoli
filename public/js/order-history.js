@@ -20,7 +20,7 @@ function renderOrders(orders) {
   const methods = {
     cash: "Cash on delivery",
     card_on_delivery: "Card on delivery",
-    online_card: "Online card (DEMO)"
+    legacy_online: "Former online payment (DEMO)"
   };
   for (const order of orders) {
     const card = createElement("article", "border p-4");
@@ -46,7 +46,7 @@ function renderOrders(orders) {
     card.append(createElement("p", "fw-bold mb-0", `Total: ${formatPrice(order.totalPrice)}`));
 
     const paymentText = order.paymentMethod
-      ? `Payment: ${methods[order.paymentMethod]}`
+      ? `Payment: ${methods[order.paymentMethod] || "Not recorded"}`
       : "Payment: Not recorded";
     card.append(createElement("p", "text-muted mt-2 mb-0", paymentText));
 
